@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Progress{% endblock %}
+{% block content %}
+<section class="page-head page-head-row">
+  <div><h1>Learning progress</h1><p>Your history, improvement and milestones in one place.</p></div>
+  <form method="post" action="{{ url_for('reset') }}" data-confirm="This clears all assessments, completed courses and generated questions. Continue?">
+    <button class="btn btn-ghost btn-sm" type="submit">Reset demo data</button></form>
+</section>
+
+<section class="grid two">
+  <div class="card">
+    <h2>Score improvement over time</h2>
+    {% if trend.datasets %}<div class="chart-box"><canvas data-chart='{{ trend|tojson }}' role="img" aria-label="Score improvement line chart"></canvas></div>
+    {% else %}<p class="muted">Complete an assessment to start your trend line. Retake a skill to see improvement.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h2>Weekly learning activity</h2>
+    {% if weekly_total %}<div class="chart-box"><canvas data-chart='{{ weekly|tojson }}' role="img" aria-label="Weekly learning activity chart"></canvas></div>
+    {% else %}<p class="muted">Activity from the last 7 days appears here: assessments, completed courses, generated quizzes and reviewed questions.</p>{% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>Assessment history</h2>
+  {% if history %}
+  <div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Skill</th><th>Score</th><th>Result</th><th></th></tr></thead><tbody>
+    {% for a in history %}
+    <tr><td>{{ a.taken_at|pretty_date }}</td><td>{{ a.skill }}</td><td>{{ a.score }} / {{ a.total }}</td>
+      <td><div class="bar small"><span class="fill lvl-{{ 'strong' if a.percent >= 75 else 'moderate' if a.percent >= 50 else 'weak' }}" style="width: {{ a.percent }}%"></span></div> {{ a.percent }}%</td>
+      <td><a href="{{ url_for('report', a=a.id) }}#review">View answers</a></td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}<p class="muted">No assessments yet. <a href="{{ url_for('assessment') }}">Start one now</a>.</p>{% endif %}
+</section>
+
+<section class="grid two">
+  <div class="card">
+    <h2>Completed courses</h2>
+    {% if done_courses %}<ul class="mini-list">{% for c in done_courses %}
+      <li><strong>{{ c.title }}</strong><span class="muted">{{ c.hours }} hours, completed {{ c.completed_at|pretty_date }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="muted">No courses completed yet. <a href="{{ url_for('courses') }}">Browse courses</a>.</p>{% endif %}
+  </div>
+  <div class="card" id="checklist">
+    <h2>Learning checklist</h2>
+    <ul class="checklist">
+      {% for item in checklist %}
+      <li><form method="post" action="{{ url_for('toggle_checklist', item_id=item.id) }}">
+        <label class="check {% if item.done %}done{% endif %}"><input type="checkbox" data-autosubmit {% if item.done %}checked{% endif %}> <span>{{ item.label }}</span></label>
+      </form></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Learning milestones</h2>
+  <ul class="milestones">
+    {% for title, desc, done in milestones %}
+    <li class="{{ 'got' if done else '' }}"><span class="ms-mark">{{ '&#10003;'|safe if done else '' }}</span><div><strong>{{ title }}</strong><span class="muted">{{ desc }}</span></div></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

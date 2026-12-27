@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Course Recommendations{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>Course recommendations</h1>
+  <p>Courses that match your weak areas appear first.</p>
+</section>
+<div class="notice">These are <strong>sample courses</strong> for the demonstration. They are not official iGOT Karmayogi listings and have no links. The catalogue loads from one function, <code>load_courses()</code> in app.py, so real iGOT data can be connected later.</div>
+
+<div class="chips" id="course-filters">
+  <button type="button" class="chip active" data-skill="all">All skills</button>
+  {% for s in skills %}<button type="button" class="chip" data-skill="{{ s.name }}">{{ s.name }}</button>{% endfor %}
+</div>
+
+<section class="grid courses">
+  {% for c in courses %}
+  <article class="card course {% if c.completed %}is-done{% endif %}" id="course-{{ c.id }}" data-skills="{{ c.skills }}">
+    <div class="course-flags">
+      <span class="badge-sample">Sample course</span>
+      {% if c.recommended %}<span class="badge-rec">Recommended for you</span>{% endif %}
+      {% if c.completed %}<span class="badge-done">Completed</span>{% endif %}
+    </div>
+    <h2>{{ c.title }}</h2>
+    <p class="muted">{{ c.provider }}</p>
+    <dl class="facts">
+      <div><dt>Duration</dt><dd>{{ c.hours }} hours</dd></div>
+      <div><dt>Difficulty</dt><dd>{{ c.difficulty }}</dd></div>
+    </dl>
+    <ul class="tags">{% for s in c.skill_list %}<li class="pill">{{ s }}</li>{% endfor %}</ul>
+    <div class="course-actions">
+      <button type="button" class="btn btn-ghost explore-btn"
+              data-title="{{ c.title }}" data-provider="{{ c.provider }}" data-hours="{{ c.hours }}"
+              data-difficulty="{{ c.difficulty }}" data-skills="{{ c.skills }}" data-desc="{{ c.description }}"
+              data-url="{{ c.url or '' }}" data-source="{{ c.source }}">Explore Course</button>
+      <form method="post" action="{{ url_for('toggle_course', course_id=c.id) }}">
+        <button type="submit" class="btn {{ 'btn-ghost' if c.completed else 'btn-primary' }}">{{ 'Undo completion' if c.completed else 'Mark Completed' }}</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+<dialog id="course-dialog" class="dialog">
+  <h2 id="cd-title"></h2>
+  <p class="muted" id="cd-provider"></p>
+  <p id="cd-desc"></p>
+  <dl class="facts"><div><dt>Duration</dt><dd id="cd-hours"></dd></div><div><dt>Difficulty</dt><dd id="cd-diff"></dd></div><div><dt>Skills</dt><dd id="cd-skills"></dd></div></dl>
+  <p class="notice" id="cd-note"></p>
+  <div class="dialog-actions"><a class="btn btn-primary" id="cd-link" target="_blank" rel="noopener" hidden>Open course</a>
+    <button type="button" class="btn btn-ghost" id="cd-close">Close</button></div>
+</dialog>
+{% endblock %}

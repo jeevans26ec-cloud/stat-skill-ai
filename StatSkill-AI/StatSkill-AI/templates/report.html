@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Skill Gap Report{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>Skill gap report</h1>
+  <p>Based on your latest result for each skill. Strong is {{ strong_at }}% or more, needs work is under {{ weak_at }}%.</p>
+</section>
+
+{% if not assessed %}
+<div class="card empty">
+  <p>You have not taken any assessment yet, so there is nothing to report.</p>
+  <a class="btn btn-primary" href="{{ url_for('assessment') }}">Start Assessment</a>
+</div>
+{% else %}
+<section class="grid two">
+  <div class="card">
+    <h2>Assessment scores</h2>
+    {% for r in rows %}
+    <div class="score-row">
+      <div class="score-head"><strong>{{ r.name }}</strong>
+        <span class="pill lvl-{{ r.level }}">{% if r.percent is not none %}{{ r.percent }}% &middot; {{ r.label }}{% else %}Not assessed{% endif %}</span></div>
+      <div class="bar"><span class="fill lvl-{{ r.level }}" style="width: {{ r.percent or 0 }}%"></span></div>
+      <div class="score-foot muted">
+        {% if r.percent is not none %}{{ r.score }} of {{ r.total }} correct, {{ r.taken_at|pretty_date }}
+          &nbsp;<a href="{{ url_for('report', a=r.assessment_id) }}#review">View answers</a>
+        {% else %}<a href="{{ url_for('take_assessment', slug=r.slug) }}">Take this assessment</a>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="card">
+    <h2>Strengths and focus areas</h2>
+    <h3 class="sub">Strong skills</h3>
+    {% if strong %}<ul class="tags">{% for r in strong %}<li class="pill lvl-strong">{{ r.name }} {{ r.percent }}%</li>{% endfor %}</ul>
+    {% else %}<p class="muted">No skill has reached {{ strong_at }}% yet.</p>{% endif %}
+    <h3 class="sub">Skills to improve</h3>
+    {% if focus %}<ul class="tags">{% for r in focus %}<li class="pill lvl-{{ r.level }}">{{ r.name }} {{ r.percent }}%</li>{% endfor %}</ul>
+    {% else %}<p class="muted">Nothing to improve among the skills assessed.</p>{% endif %}
+    {% if assessed|length < rows|length %}<p class="muted">{{ rows|length - assessed|length }} skill(s) still need an assessment.</p>{% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Recommended courses</h2><a class="btn btn-ghost btn-sm" href="{{ url_for('courses') }}">All courses</a></div>
+  {% if recs %}
+  <div class="grid three">
+    {% for c in recs %}
+    <article class="mini-card">
+      <span class="badge-sample">Sample course</span>
+      <strong>{{ c.title }}</strong>
+      <span class="muted">{{ c.provider }}, {{ c.hours }} hours, {{ c.difficulty }}</span>
+      <span class="reason">{{ c.reason }}</span>
+      <a href="{{ url_for('courses') }}#course-{{ c.id }}">Open in courses</a>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p class="muted">No open courses to recommend. You have completed them all.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Your personalised learning plan</h2>
+  {% if plan %}
+  <ol class="plan">
+    {% for s in plan %}
+    <li><span class="plan-week">{{ s.week }}</span>
+      <div><strong>{{ s.title }}</strong>
+        <ul>{% for t in s.tasks %}<li>{{ t }}</li>{% endfor %}</ul></div></li>
+    {% endfor %}
+  </ol>
+  {% else %}<p class="muted">Great work. Every assessed skill is strong. Retake assessments regularly to stay on track.</p>{% endif %}
+</section>
+
+{% if review %}
+<section class="card" id="review">
+  <div class="card-head"><h2>Answer review: {{ review.skill }}</h2>
+    <span class="pill lvl-{{ 'strong' if review.percent >= strong_at else 'moderate' if review.percent >= weak_at else 'weak' }}">{{ review.score }} of {{ review.total }} ({{ review.percent }}%)</span></div>
+  {% for d in review.details %}
+  <div class="answer {{ 'ok' if d.ok else 'bad' }}">
+    <strong>{{ loop.index }}. {{ d.question }}</strong>
+    <p>Your answer: {% if d.chosen is not none %}{{ d.options[d.chosen] }}{% else %}<em>not answered</em>{% endif %}
+       {% if not d.ok %}<br>Correct answer: <b>{{ d.options[d.correct] }}</b>{% endif %}</p>
+    <p class="muted">{{ d.explanation }}</p>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

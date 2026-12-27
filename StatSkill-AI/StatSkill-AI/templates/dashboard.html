@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>{{ greeting }}, {{ officer }}</h1>
+    <p>See where your statistical skills stand, close the gaps with focused courses and track your progress.</p>
+  </div>
+  <a class="btn btn-accent" href="{{ url_for('assessment') }}">Start Assessment</a>
+</section>
+
+<section class="grid stats">
+  <div class="card stat"><span class="stat-label">Overall competency score</span>
+    <span class="stat-value">{% if overall is not none %}{{ overall }}%{% else %}&ndash;{% endif %}</span>
+    <span class="stat-sub">{% if overall is not none %}Average of your latest results{% else %}Take an assessment to see your score{% endif %}</span></div>
+  <div class="card stat"><span class="stat-label">Skills assessed</span>
+    <span class="stat-value">{{ assessed }} <small>of {{ total_skills }}</small></span>
+    <span class="stat-sub">Data, statistics, Excel, charts, research</span></div>
+  <div class="card stat"><span class="stat-label">Courses completed</span>
+    <span class="stat-value">{{ completed }} <small>of {{ total_courses }}</small></span>
+    <span class="stat-sub"><a href="{{ url_for('courses') }}">Browse courses</a></span></div>
+  <div class="card stat"><span class="stat-label">Learning progress</span>
+    <span class="stat-value">{{ progress }}%</span>
+    <div class="bar"><span class="fill lvl-strong" style="width: {{ progress }}%"></span></div>
+    <span class="stat-sub">Goal: assess all skills, finish 5 courses</span></div>
+</section>
+
+<section class="grid two">
+  <div class="card">
+    <h2>Skill proficiency</h2>
+    {% if has_scores %}
+      <div class="chart-box"><canvas data-chart='{{ chart|tojson }}' aria-label="Skill proficiency bar chart" role="img"></canvas></div>
+      <ul class="legend"><li><i class="dot lvl-strong"></i>Strong ({{ 75 }}%+)</li><li><i class="dot lvl-moderate"></i>Developing</li><li><i class="dot lvl-weak"></i>Needs work (under 50%)</li><li><i class="dot lvl-unrated"></i>Not assessed</li></ul>
+    {% else %}
+      <div class="empty"><p>No assessments yet. Your skill chart will appear here after your first one.</p>
+      <a class="btn btn-primary" href="{{ url_for('take_assessment', slug='data-analytics') }}">Start Data Analytics</a></div>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h2>Recommended courses</h2>
+    {% if recs %}
+      <ul class="mini-list">
+      {% for c in recs %}
+        <li><a href="{{ url_for('courses') }}#course-{{ c.id }}"><strong>{{ c.title }}</strong></a>
+          <span class="muted">{{ c.hours }} hours, {{ c.difficulty }}</span>
+          <span class="reason">{{ c.reason }}</span></li>
+      {% endfor %}
+      </ul>
+      <a class="btn btn-ghost" href="{{ url_for('courses') }}">View all courses</a>
+    {% else %}
+      <div class="empty"><p>You have completed every recommended course. Great work.</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

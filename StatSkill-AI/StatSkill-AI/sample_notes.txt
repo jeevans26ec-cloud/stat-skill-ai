@@ -1,0 +1,9 @@
+Statistics is the science of collecting, organising, analysing and interpreting data. Official statistics are produced by government agencies to support planning and policy decisions. A population is the complete group that a study wants to describe, while a sample is a smaller group selected from that population. Simple random sampling gives every unit in the sampling frame an equal chance of being selected.
+
+The mean is calculated by adding all values and dividing by the number of values. The median is the middle value of an ordered list and is not affected by extreme values. The standard deviation measures how far values are spread around the mean. A large standard deviation means the data points are widely scattered.
+
+Data cleaning improves the quality of a dataset before analysis begins. Analysts check for duplicate records, missing values and inconsistent category labels. An outlier is a value that lies far away from the other observations and should be verified before it is removed. Imputation replaces missing values with estimates such as the mean or median.
+
+A survey questionnaire should use neutral wording so that respondents are not pushed toward a particular answer. Pilot testing a questionnaire on a small group helps to find confusing questions before the main survey. Response bias occurs when respondents give answers that do not reflect their true views. Good documentation of methods helps other analysts to reproduce the results.
+
+Data visualization turns numbers into charts that readers can understand quickly. A line chart is the best choice for showing change over time. A bar chart compares totals across categories and should start its value axis at zero. A histogram shows the distribution of a numeric variable by grouping values into intervals.

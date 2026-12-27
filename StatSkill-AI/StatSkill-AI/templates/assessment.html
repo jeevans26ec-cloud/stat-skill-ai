@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Competency Assessment{% endblock %}
+{% block content %}
+{% if skill is none %}
+<section class="page-head">
+  <h1>Competency assessment</h1>
+  <p>Choose a skill. Each assessment has {{ rows[0].count }} questions, shown one at a time. You can go back and change answers before you submit.</p>
+</section>
+<section class="grid skills">
+  {% for r in rows %}
+  <article class="card skill-card">
+    <h2>{{ r.name }}</h2>
+    <p>{{ r.blurb }}</p>
+    <div class="skill-meta">
+      <span class="pill lvl-{{ r.level }}">{% if r.percent is not none %}{{ r.label }}: {{ r.percent }}%{% else %}Not assessed{% endif %}</span>
+      <span class="muted">{{ r.count }} questions</span>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('take_assessment', slug=r.slug) }}">{% if r.percent is not none %}Retake{% else %}Start{% endif %} {{ r.name }}</a>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<section class="page-head">
+  <h1>{{ skill.name }} assessment</h1>
+  <p>Select one answer for each question. Nothing is scored until you submit.</p>
+</section>
+<form id="quiz-form" class="card quiz" method="post" action="{{ url_for('take_assessment', slug=skill.slug) }}">
+  <input type="hidden" name="qids" value="{% for q in questions %}{{ q.id }}{% if not loop.last %},{% endif %}{% endfor %}">
+  <div class="quiz-top">
+    <strong>Question <span id="q-current">1</span> of {{ questions|length }}</strong>
+    <span class="muted" id="q-answered">0 answered</span>
+  </div>
+  <div class="bar"><span class="fill lvl-teal" id="q-bar" style="width: 0%"></span></div>
+
+  {% for q in questions %}
+  <fieldset class="q-panel" data-index="{{ loop.index0 }}" {% if not loop.first %}hidden{% endif %}>
+    <legend>{{ q.text }}</legend>
+    {% for opt in q.options %}
+    <label class="option">
+      <input type="radio" name="q{{ q.id }}" value="{{ loop.index0 }}">
+      <span><b>{{ 'ABCD'[loop.index0] }}</b>{{ opt }}</span>
+    </label>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+
+  <div class="dots" id="q-dots" aria-label="Jump to question">
+    {% for q in questions %}<button type="button" class="dot-btn{% if loop.first %} current{% endif %}" data-go="{{ loop.index0 }}">{{ loop.index }}</button>{% endfor %}
+  </div>
+  <div class="quiz-actions">
+    <button type="button" class="btn btn-ghost" id="q-prev" disabled>Previous</button>
+    <button type="button" class="btn btn-primary" id="q-next">Next</button>
+    <button type="submit" class="btn btn-accent" id="q-submit" hidden>Submit</button>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

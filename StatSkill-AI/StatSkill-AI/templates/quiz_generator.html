@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}AI Quiz Generator{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>AI quiz generator</h1>
+  <p>Upload learning notes and get multiple-choice questions to review before they are used.</p>
+</section>
+<section class="grid two">
+  <form class="card form" id="upload-form" method="post" enctype="multipart/form-data">
+    <h2>Upload notes</h2>
+    <label class="field">Learning material (PDF, DOCX or TXT, up to {{ max_mb }} MB)
+      <input type="file" name="file" id="file-input" accept=".pdf,.docx,.txt" required>
+    </label>
+    <div class="row">
+      <label class="field">Number of questions
+        <input type="number" name="count" min="3" max="15" value="5" required></label>
+      <label class="field">Difficulty
+        <select name="difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label>
+    </div>
+    <fieldset class="field">
+      <legend>Generator</legend>
+      <label class="radio"><input type="radio" name="mode" value="demo" checked> Local demo mode (works offline, no key)</label>
+      <label class="radio {% if not ai_available %}disabled{% endif %}"><input type="radio" name="mode" value="ai" {% if not ai_available %}disabled{% endif %}> AI mode {% if not ai_available %}(no API key set on the server){% endif %}</label>
+    </fieldset>
+    <p class="form-error" id="form-error" role="alert" hidden></p>
+    <button class="btn btn-accent" type="submit" id="gen-btn">Generate Questions</button>
+  </form>
+
+  <div class="card">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li>Upload your notes. Text is extracted on the server.</li>
+      <li>Questions are generated with four options, the correct answer and an explanation.</li>
+      <li>A reviewer edits, approves or rejects each question.</li>
+      <li>Approved questions can be downloaded as a CSV file.</li>
+    </ol>
+    <p class="muted">Demo mode hides a key term in important sentences and builds wrong options from the same document. Quality is simple by design. AI mode needs an <code>ANTHROPIC_API_KEY</code> set on the server; the key never reaches the browser.</p>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Recent batches</h2><a class="btn btn-ghost btn-sm" href="{{ url_for('review') }}">Open review page</a></div>
+  {% if batches %}
+  <table class="table"><thead><tr><th>File</th><th>Questions</th><th>Generator</th><th>Created</th><th></th></tr></thead><tbody>
+  {% for b in batches %}
+    <tr><td>{{ b.source_file }}</td><td>{{ b.n }}</td><td>{{ 'AI' if b.mode == 'ai' else 'Demo' }}</td><td>{{ b.created_at|pretty_date }}</td>
+        <td><a href="{{ url_for('review', batch=b.batch_id, status='all') }}">Review</a></td></tr>
+  {% endfor %}</tbody></table>
+  {% else %}<p class="muted">Nothing generated yet. Upload a file to get started.</p>{% endif %}
+</section>
+{% endblock %}

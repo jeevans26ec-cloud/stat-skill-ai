@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}StatSkill AI{% endblock %} | StatSkill AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% macro icon(name) -%}
+<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+{%- if name == 'home' %}<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>
+{%- elif name == 'check' %}<path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"/>
+{%- elif name == 'chart' %}<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
+{%- elif name == 'book' %}<path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>
+{%- elif name == 'spark' %}<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>
+{%- elif name == 'edit' %}<path d="M4 20h4L19 9l-4-4L4 16z"/>
+{%- elif name == 'trend' %}<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>
+{%- endif %}</svg>
+{%- endmacro %}
+{% set nav = [
+  ('dashboard', 'Dashboard', 'home'),
+  ('assessment', 'Assessment', 'check'),
+  ('report', 'Skill Gap Report', 'chart'),
+  ('courses', 'Courses', 'book'),
+  ('quiz_generator', 'Quiz Generator', 'spark'),
+  ('review', 'Review Questions', 'edit'),
+  ('progress', 'Progress', 'trend')] %}
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <a class="brand" href="{{ url_for('dashboard') }}">
+      <span class="brand-mark">S</span>
+      <span><strong>StatSkill AI</strong><small>Learning for statistical officers</small></span>
+    </a>
+    <nav>
+      {% for endpoint, label, ico in nav %}
+      <a href="{{ url_for(endpoint) }}" class="nav-link {% if request.endpoint == endpoint or (endpoint == 'assessment' and request.endpoint == 'take_assessment') or (endpoint == 'review' and request.endpoint in ['review_update']) %}active{% endif %}">
+        {{ icon(ico) }}<span>{{ label }}</span>
+        {% if endpoint == 'review' and pending_count %}<em class="badge">{{ pending_count }}</em>{% endif %}
+      </a>
+      {% endfor %}
+    </nav>
+    <p class="side-note">Demonstration build. Course listings are samples.</p>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-controls="sidebar">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="top-title">Official Statistical System</div>
+      <a class="btn btn-accent btn-sm" href="{{ url_for('assessment') }}">Start Assessment</a>
+      <div class="user-chip"><span class="avatar">{{ officer[:1] }}</span><span class="user-name">{{ officer }}</span></div>
+    </header>
+
+    <main class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flashes" role="status">
+          {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}<button type="button" class="flash-close" aria-label="Dismiss">&times;</button></div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}
+        {% if error_title %}
+        <div class="card empty">
+          <h1>{{ error_title }}</h1>
+          <p>{{ error_text }}</p>
+          <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+        </div>
+        {% endif %}
+      {% endblock %}
+    </main>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

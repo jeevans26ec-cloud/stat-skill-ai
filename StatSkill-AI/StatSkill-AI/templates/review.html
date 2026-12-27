@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Review Questions{% endblock %}
+{% block content %}
+<section class="page-head page-head-row">
+  <div><h1>Teacher review</h1>
+  <p>Edit any text, choose the correct answer, then approve or reject.{% if batch %} Showing one batch.{% endif %}</p></div>
+  <a class="btn btn-ghost" href="{{ url_for('review_export') }}">Download approved (CSV)</a>
+</section>
+
+<div class="chips">
+  {% for key, label in [('pending','Pending'),('approved','Approved'),('rejected','Rejected'),('all','All')] %}
+  <a class="chip {% if status == key %}active{% endif %}" href="{{ url_for('review', status=key, batch=batch) }}">{{ label }}{% if key != 'all' %} ({{ counts[key] }}){% else %} ({{ counts.pending + counts.approved + counts.rejected }}){% endif %}</a>
+  {% endfor %}
+  {% if batch %}<a class="chip" href="{{ url_for('review', status=status) }}">Show all batches</a>{% endif %}
+</div>
+
+{% if not items %}
+<div class="card empty"><p>No {{ status if status != 'all' else '' }} questions here.</p>
+  <a class="btn btn-primary" href="{{ url_for('quiz_generator') }}">Generate questions</a></div>
+{% endif %}
+
+{% for q in items %}
+<form class="card review-card status-{{ q.status }}" id="q{{ q.id }}" method="post" action="{{ url_for('review_update', qid=q.id) }}">
+  <input type="hidden" name="return_status" value="{{ status }}">
+  <input type="hidden" name="return_batch" value="{{ batch or '' }}">
+  <div class="card-head"><span class="muted">{{ q.source_file }}, {{ q.difficulty }}, {{ 'AI' if q.mode == 'ai' else 'demo' }} mode</span>
+    <span class="pill st-{{ q.status }}">{{ q.status|capitalize }}</span></div>
+  <label class="field">Question
+    <textarea name="question" rows="3" required>{{ q.question }}</textarea></label>
+  <div class="opts">
+    {% for opt in q.options %}
+    <div class="opt-row">
+      <label class="radio"><input type="radio" name="correct" value="{{ loop.index0 }}" {% if loop.index0 == q.correct %}checked{% endif %}> {{ 'ABCD'[loop.index0] }}</label>
+      <input type="text" name="opt{{ loop.index0 }}" value="{{ opt }}" required aria-label="Option {{ 'ABCD'[loop.index0] }}">
+    </div>
+    {% endfor %}
+  </div>
+  <p class="muted small">The selected circle marks the correct answer.</p>
+  <label class="field">Explanation
+    <textarea name="explanation" rows="2">{{ q.explanation }}</textarea></label>
+  <div class="review-actions">
+    <button class="btn btn-primary" name="action" value="approve">Approve</button>
+    <button class="btn btn-danger" name="action" value="reject">Reject</button>
+    <button class="btn btn-ghost" name="action" value="save">Save changes</button>
+    {% if q.status != 'pending' %}<button class="btn btn-ghost" name="action" value="pending">Move to pending</button>{% endif %}
+  </div>
+</form>
+{% endfor %}
+{% endblock %}
